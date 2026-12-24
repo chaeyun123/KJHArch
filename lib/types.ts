@@ -18,6 +18,8 @@ export interface Photo {
   modifiedTime: string;
   /** 사진 속 촬영 시각. EXIF 그대로의 현지 시각 "YYYY-MM-DDTHH:mm:ss" (시간대 없음) */
   takenTime: string | null;
+  /** 촬영일을 관리자가 직접 입력했는지 (사진에 촬영일 정보가 없을 때만 입력 가능) */
+  takenEdited: boolean;
   width: number | null;
   height: number | null;
   durationMs: number | null;

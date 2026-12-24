@@ -155,6 +155,11 @@ function parseExifTime(t?: string): string | null {
   return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`;
 }
 
+function parseManualTime(t?: string): string | null {
+  if (!t || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(t)) return null;
+  return t.length === 16 ? `${t}:00` : t;
+}
+
 function tagsFrom(props?: Record<string, string>) {
   if (!props) return [];
   return Object.keys(props)
@@ -181,7 +186,9 @@ function toPhoto(f: DriveFile, folderIds: Set<string>): Photo {
     size: f.size ? Number(f.size) : null,
     createdTime: f.createdTime,
     modifiedTime: f.modifiedTime,
-    takenTime: parseExifTime(img?.time),
+    // 사진 속 촬영일이 없으면 관리자가 직접 넣은 날짜를 쓴다
+    takenTime: parseExifTime(img?.time) ?? parseManualTime(f.appProperties?.takenAt),
+    takenEdited: !parseExifTime(img?.time) && Boolean(parseManualTime(f.appProperties?.takenAt)),
     width: rotated ? height : width,
     height: rotated ? width : height,
     durationMs: vid?.durationMillis ? Number(vid.durationMillis) : null,
@@ -334,13 +341,17 @@ export async function movePhotos(ids: string[], folderId: string) {
 
 export async function updatePhoto(
   id: string,
-  patch: { description?: string; tags?: string[]; liked?: boolean },
+  patch: { description?: string; tags?: string[]; liked?: boolean; takenAt?: string | null },
 ) {
   await assertInsideRoot(id);
   const body: { description?: string; appProperties?: Record<string, string | null> } = {};
   if (patch.description !== undefined) body.description = patch.description;
   const props: Record<string, string | null> = {};
   if (patch.liked !== undefined) props.liked = patch.liked ? "1" : null;
+  if (patch.takenAt !== undefined) {
+    if (patch.takenAt !== null && !parseManualTime(patch.takenAt)) throw new Error("촬영일 형식이 올바르지 않습니다.");
+    props.takenAt = patch.takenAt ? patch.takenAt.slice(0, 19) : null;
+  }
   if (patch.tags !== undefined) {
     const tags = cleanTags(patch.tags);
     for (let i = 0; i < MAX_TAGS; i++) props[`tag${i}`] = tags[i] ?? null;

@@ -7,7 +7,7 @@ import { SORT_LABELS, sortPhotos, type SortKey } from "@/lib/format";
 import PhotoGrid from "./PhotoGrid";
 import CalendarView from "./CalendarView";
 import FoldersView from "./FoldersView";
-import PhotoModal from "./PhotoModal";
+import PhotoModal, { NEW_FOLDER } from "./PhotoModal";
 import UploadDialog, { isMedia } from "./UploadDialog";
 import { Loading } from "./BaseballIcons";
 import VisitsView from "./VisitsView";
@@ -151,8 +151,27 @@ export default function ArchiveApp() {
   /** 사진을 다른 폴더로 옮긴다 (모달과 선택 모드에서 같이 씀) */
   const moveTo = useCallback(
     async (ids: string[], targetId: string) => {
-      const target = lib?.folders.find((f) => f.id === targetId);
-      if (!target || !ids.length) return false;
+      if (!ids.length) return false;
+      let target = lib?.folders.find((f) => f.id === targetId);
+      // "새 폴더 만들어서 이동" 을 고르면 먼저 폴더를 만든다
+      if (targetId === NEW_FOLDER) {
+        const name = prompt("새 폴더 이름");
+        if (!name?.trim()) return false;
+        try {
+          const f = await api<{ id: string; name: string; createdTime: string }>("/api/folders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name }),
+          });
+          setLib((prev) => prev && { ...prev, folders: [...prev.folders, f].sort((a, b) => a.name.localeCompare(b.name, "ko")) });
+          target = f;
+          targetId = f.id;
+        } catch (e) {
+          notify((e as Error).message);
+          return false;
+        }
+      }
+      if (!target) return false;
       setBusy(true);
       try {
         await api("/api/photos/move", {
@@ -334,12 +353,9 @@ export default function ArchiveApp() {
           ))}
         </nav>
         <div className="top-actions">
-          <button className="ghost icon" onClick={() => load(true)} title="새로고침" disabled={loading}>
-            {loading ? "…" : "⟳"}
-          </button>
           {isAdmin && <button onClick={() => setUpload({ files: [] })}>＋ 올리기</button>}
-          <button className="ghost" onClick={logout} title={isAdmin ? "관리자로 로그인됨" : "보기 전용으로 로그인됨"}>
-            {isAdmin ? "관리자" : "보기"} · 로그아웃
+          <button className="ghost" onClick={logout}>
+            로그아웃
           </button>
         </div>
       </header>
@@ -415,6 +431,7 @@ export default function ArchiveApp() {
               {folders.filter((f) => f.id !== currentFolder?.id).map((f) => (
                 <option key={f.id} value={f.id}>{f.name}</option>
               ))}
+              <option value={NEW_FOLDER}>＋ 새 폴더 만들어서 이동…</option>
             </select>
             <button className="ghost danger" disabled={!selectedIds.size || busy} onClick={deleteSelected}>🗑 삭제</button>
             {busy && <span className="muted">처리 중…</span>}

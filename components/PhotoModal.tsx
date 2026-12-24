@@ -9,9 +9,13 @@ import {
   formatExposure,
   formatLocal,
   formatUtc,
+  toKstLocal,
   mediaUrl,
   originalUrl,
 } from "@/lib/format";
+
+/** 이동 메뉴에서 "새 폴더 만들기" 를 뜻하는 값 */
+export const NEW_FOLDER = "__new__";
 
 interface Props {
   photo: Photo;
@@ -43,12 +47,15 @@ export default function PhotoModal({ photo, list, folders, isAdmin, onClose, onN
   const [tagText, setTagText] = useState(photo.tags.join(", "));
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [dateEditing, setDateEditing] = useState(false);
+  const [dateValue, setDateValue] = useState("");
 
   useEffect(() => {
     setEditing(false);
     setMemo(photo.description);
     setTagText(photo.tags.join(", "));
     setLoaded(false);
+    setDateEditing(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [photo.id]);
 
@@ -104,6 +111,55 @@ export default function PhotoModal({ photo, list, folders, isAdmin, onClose, onN
     }
   };
 
+  // 촬영일이 없는 사진에 관리자가 날짜를 넣는다 (null 이면 지움)
+  const saveDate = async (takenAt: string | null) => {
+    setBusy(true);
+    try {
+      onChange(await api<Photo>(`/api/photos/${photo.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ takenAt }),
+      }));
+      setDateEditing(false);
+      notify(takenAt ? "촬영일을 저장했습니다." : "직접 입력한 촬영일을 지웠습니다.");
+    } catch (e) {
+      notify((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const canEditDate = isAdmin && (!photo.takenTime || photo.takenEdited);
+  const takenCell = dateEditing ? (
+    <div className="date-edit">
+      <input type="datetime-local" value={dateValue} onChange={(e) => setDateValue(e.target.value)} />
+      <div className="row">
+        <button onClick={() => dateValue && saveDate(dateValue)} disabled={busy || !dateValue}>저장</button>
+        <button className="ghost" onClick={() => setDateEditing(false)} disabled={busy}>취소</button>
+        {photo.takenEdited && (
+          <button className="ghost danger" onClick={() => saveDate(null)} disabled={busy}>지우기</button>
+        )}
+      </div>
+    </div>
+  ) : (
+    <>
+      {photo.takenTime ? formatLocal(photo.takenTime) : "정보 없음"}
+      {photo.takenEdited && <span className="muted"> (직접 입력)</span>}
+      {canEditDate && (
+        <button
+          className="link date-btn"
+          onClick={() => {
+            // 기본값: 이미 넣은 날짜, 없으면 업로드한 날
+            setDateValue((photo.takenTime ?? toKstLocal(photo.createdTime)).slice(0, 16));
+            setDateEditing(true);
+          }}
+        >
+          {photo.takenTime ? "수정" : "입력"}
+        </button>
+      )}
+    </>
+  );
+
   const remove = async () => {
     if (!confirm(`"${photo.name}" 을(를) 삭제할까요?\n구글 드라이브 휴지통으로 이동하며, 30일 안에 드라이브에서 복구할 수 있습니다.`)) return;
     setBusy(true);
@@ -131,8 +187,8 @@ export default function PhotoModal({ photo, list, folders, isAdmin, onClose, onN
     photo.focalLength ? `${photo.focalLength}mm` : null,
   ].filter(Boolean).join(" · ");
 
-  const rows: [string, string | null][] = [
-    ["촬영일", photo.takenTime ? formatLocal(photo.takenTime) : "정보 없음"],
+  const rows: [string, React.ReactNode][] = [
+    ["촬영일", takenCell],
     ["업로드일", formatUtc(photo.createdTime)],
     ["수정일", formatUtc(photo.modifiedTime)],
     ["폴더", folderName],
@@ -177,6 +233,7 @@ export default function PhotoModal({ photo, list, folders, isAdmin, onClose, onN
               {folders.filter((f) => f.id !== photo.folderId).map((f) => (
                 <option key={f.id} value={f.id}>{f.name}</option>
               ))}
+              <option value={NEW_FOLDER}>＋ 새 폴더 만들어서 이동…</option>
             </select>
           )}
           {isAdmin && <button className="ghost danger" onClick={remove} disabled={busy}>🗑 삭제</button>}

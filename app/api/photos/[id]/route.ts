@@ -11,14 +11,16 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     description?: unknown;
     tags?: unknown;
     liked?: unknown;
+    takenAt?: unknown;
   };
-  const patch: { description?: string; tags?: string[]; liked?: boolean } = {};
+  const patch: { description?: string; tags?: string[]; liked?: boolean; takenAt?: string | null } = {};
   if (typeof body.liked === "boolean") patch.liked = body.liked;
-  if (body.description !== undefined || body.tags !== undefined) {
+  if (body.description !== undefined || body.tags !== undefined || body.takenAt !== undefined) {
     if (role !== "admin") {
-      return NextResponse.json({ error: "메모와 태그는 관리자만 수정할 수 있습니다." }, { status: 403 });
+      return NextResponse.json({ error: "메모·태그·촬영일은 관리자만 수정할 수 있습니다." }, { status: 403 });
     }
     if (typeof body.description === "string") patch.description = body.description.slice(0, 4000);
+    if (typeof body.takenAt === "string" || body.takenAt === null) patch.takenAt = body.takenAt;
     if (Array.isArray(body.tags)) patch.tags = body.tags.filter((t): t is string => typeof t === "string");
   }
   try {

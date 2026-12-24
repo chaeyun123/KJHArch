@@ -362,3 +362,10 @@ main { padding: 16px 20px 60px; max-width: 1600px; margin: 0 auto; }
 @media (max-width: 720px) {
   .month-nums button { width: 30px; height: 30px; font-size: 13px; }
 }
+
+/* 촬영일 직접 입력 */
+.date-btn { margin-left: 8px; color: #93c5fd !important; font-size: 13px; }
+.date-edit { display: flex; flex-direction: column; gap: 8px; }
+.date-edit input { background: #1f1f1f; border-color: #333; color: #f5f5f4; color-scheme: dark; }
+.date-edit button:not(.ghost) { background: #f5f5f4; color: #111; border-color: #f5f5f4; padding: 6px 12px; }
+.date-edit button.ghost { padding: 6px 12px; }
