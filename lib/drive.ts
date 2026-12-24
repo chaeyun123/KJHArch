@@ -341,11 +341,17 @@ export async function movePhotos(ids: string[], folderId: string) {
 
 export async function updatePhoto(
   id: string,
-  patch: { description?: string; tags?: string[]; liked?: boolean; takenAt?: string | null },
+  patch: { description?: string; tags?: string[]; liked?: boolean; takenAt?: string | null; name?: string },
 ) {
   await assertInsideRoot(id);
-  const body: { description?: string; appProperties?: Record<string, string | null> } = {};
+  const body: { description?: string; name?: string; appProperties?: Record<string, string | null> } = {};
   if (patch.description !== undefined) body.description = patch.description;
+  if (patch.name !== undefined) {
+    const name = patch.name.trim();
+    if (!name) throw new Error("파일 이름을 입력하세요.");
+    if (name.length > 200) throw new Error("파일 이름이 너무 깁니다.");
+    body.name = name;
+  }
   const props: Record<string, string | null> = {};
   if (patch.liked !== undefined) props.liked = patch.liked ? "1" : null;
   if (patch.takenAt !== undefined) {

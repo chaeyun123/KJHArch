@@ -49,6 +49,8 @@ export default function PhotoModal({ photo, list, folders, isAdmin, onClose, onN
   const [loaded, setLoaded] = useState(false);
   const [dateEditing, setDateEditing] = useState(false);
   const [dateValue, setDateValue] = useState("");
+  const [nameEditing, setNameEditing] = useState(false);
+  const [nameValue, setNameValue] = useState("");
 
   useEffect(() => {
     setEditing(false);
@@ -56,6 +58,7 @@ export default function PhotoModal({ photo, list, folders, isAdmin, onClose, onN
     setTagText(photo.tags.join(", "));
     setLoaded(false);
     setDateEditing(false);
+    setNameEditing(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [photo.id]);
 
@@ -160,6 +163,69 @@ export default function PhotoModal({ photo, list, folders, isAdmin, onClose, onN
     </>
   );
 
+  // 파일 이름 바꾸기: 확장자는 그대로 두고 앞부분만
+  const dot = photo.name.lastIndexOf(".");
+  const ext = dot > 0 ? photo.name.slice(dot) : "";
+  const baseName = dot > 0 ? photo.name.slice(0, dot) : photo.name;
+
+  const saveName = async () => {
+    const base = nameValue.trim();
+    if (!base || base + ext === photo.name) {
+      setNameEditing(false);
+      return;
+    }
+    setBusy(true);
+    try {
+      onChange(await api<Photo>(`/api/photos/${photo.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: base + ext }),
+      }));
+      setNameEditing(false);
+      notify("파일 이름을 바꿨습니다.");
+    } catch (e) {
+      notify((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const nameCell = nameEditing ? (
+    <div className="date-edit">
+      <div className="name-input">
+        <input
+          value={nameValue}
+          onChange={(e) => setNameValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") saveName();
+            if (e.key === "Escape") setNameEditing(false);
+          }}
+          autoFocus
+        />
+        {ext && <span className="muted">{ext}</span>}
+      </div>
+      <div className="row">
+        <button onClick={saveName} disabled={busy || !nameValue.trim()}>저장</button>
+        <button className="ghost" onClick={() => setNameEditing(false)} disabled={busy}>취소</button>
+      </div>
+    </div>
+  ) : (
+    <>
+      {photo.name}
+      {isAdmin && (
+        <button
+          className="link date-btn"
+          onClick={() => {
+            setNameValue(baseName);
+            setNameEditing(true);
+          }}
+        >
+          수정
+        </button>
+      )}
+    </>
+  );
+
   const remove = async () => {
     if (!confirm(`"${photo.name}" 을(를) 삭제할까요?\n구글 드라이브 휴지통으로 이동하며, 30일 안에 드라이브에서 복구할 수 있습니다.`)) return;
     setBusy(true);
@@ -192,7 +258,7 @@ export default function PhotoModal({ photo, list, folders, isAdmin, onClose, onN
     ["업로드일", formatUtc(photo.createdTime)],
     ["수정일", formatUtc(photo.modifiedTime)],
     ["폴더", folderName],
-    ["파일 이름", photo.name],
+    ["파일 이름", nameCell],
     ["형식", photo.mimeType],
     ["크기", formatBytes(photo.size)],
     ["해상도", photo.width && photo.height ? `${photo.width} × ${photo.height}` : null],
