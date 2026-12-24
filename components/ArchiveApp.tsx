@@ -395,7 +395,10 @@ export default function ArchiveApp() {
               onChange={(e) => setQuery(e.target.value)}
             />
             {tab === "gallery" ? (
-              <button className="ghost" onClick={() => setSeed(Math.floor(Math.random() * 1e9))} title="다시 섞기">🔀 섞기</button>
+              // 섞기 버튼은 관리자만 (방문자는 들어올 때마다 새로 섞인 순서로 봄)
+              isAdmin && (
+                <button className="ghost" onClick={() => setSeed(Math.floor(Math.random() * 1e9))} title="다시 섞기">🔀 섞기</button>
+              )
             ) : (
               <select value={sort} onChange={(e) => setParams({ sort: e.target.value === "taken-desc" ? null : e.target.value })}>
                 {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
