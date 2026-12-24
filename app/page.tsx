@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import ArchiveApp from "@/components/ArchiveApp";
+import { Loading } from "@/components/BaseballIcons";
 
 export default function Home() {
   return (
-    <Suspense fallback={<p className="empty">불러오는 중…</p>}>
+    <Suspense fallback={<Loading />}>
       <ArchiveApp />
     </Suspense>
   );

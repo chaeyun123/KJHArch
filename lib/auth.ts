@@ -3,6 +3,8 @@
 export type Role = "viewer" | "admin";
 
 export const SESSION_COOKIE = "kjw_session";
+/** 로그인할 때 적은 이름 (방문 기록용) */
+export const NAME_COOKIE = "hwilog_name";
 const SESSION_DAYS = 30;
 export const SESSION_MAX_AGE = SESSION_DAYS * 24 * 60 * 60;
 

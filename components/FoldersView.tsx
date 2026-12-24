@@ -3,6 +3,7 @@
 import type { Folder, Photo } from "@/lib/types";
 import { sortPhotos } from "@/lib/format";
 import { Thumb } from "./PhotoGrid";
+import { EmptyState } from "./BaseballIcons";
 
 export default function FoldersView({
   folders,
@@ -41,7 +42,7 @@ export default function FoldersView({
           </button>
         );
       })}
-      {folders.length === 0 && !isAdmin && <p className="empty">아직 폴더가 없습니다.</p>}
+      {folders.length === 0 && !isAdmin && <EmptyState text="아직 폴더가 없습니다." />}
     </div>
   );
 }

@@ -22,6 +22,7 @@ interface Props {
   onNavigate: (p: Photo) => void;
   onChange: (p: Photo) => void;
   onDeleted: (id: string) => void;
+  onMove: (id: string, folderId: string) => Promise<boolean>;
   notify: (msg: string) => void;
 }
 
@@ -32,7 +33,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
-export default function PhotoModal({ photo, list, folders, isAdmin, onClose, onNavigate, onChange, onDeleted, notify }: Props) {
+export default function PhotoModal({ photo, list, folders, isAdmin, onClose, onNavigate, onChange, onDeleted, onMove, notify }: Props) {
   const idx = list.findIndex((p) => p.id === photo.id);
   const prev = idx > 0 ? list[idx - 1] : null;
   const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
@@ -152,12 +153,32 @@ export default function PhotoModal({ photo, list, folders, isAdmin, onClose, onN
         <button className="ghost" onClick={onClose}>✕ 닫기</button>
         <span className="modal-count">{idx >= 0 ? `${idx + 1} / ${list.length}` : ""}</span>
         <div className="modal-actions">
-          <button className={`ghost like ${photo.liked ? "on" : ""}`} onClick={toggleLike} title="좋아요">
-            {photo.liked ? "♥" : "♡"} 좋아요
+          <button className={`ghost like ${photo.liked ? "on" : ""}`} onClick={toggleLike} title="준휘pick!">
+            {photo.liked ? "♥" : "♡"} pick
           </button>
           <a className="button ghost" href={originalUrl(photo.id)} download>⬇ 다운로드</a>
           <button className="ghost" onClick={copyLink}>🔗 링크</button>
           <button className="ghost" onClick={() => setShowInfo(!showInfo)}>ⓘ 정보</button>
+          {isAdmin && (
+            <select
+              className="move-select"
+              value=""
+              disabled={busy}
+              onChange={async (e) => {
+                const target = e.target.value;
+                if (!target) return;
+                setBusy(true);
+                await onMove(photo.id, target);
+                setBusy(false);
+              }}
+              title="다른 폴더로 이동"
+            >
+              <option value="">📁 이동</option>
+              {folders.filter((f) => f.id !== photo.folderId).map((f) => (
+                <option key={f.id} value={f.id}>{f.name}</option>
+              ))}
+            </select>
+          )}
           {isAdmin && <button className="ghost danger" onClick={remove} disabled={busy}>🗑 삭제</button>}
         </div>
       </div>

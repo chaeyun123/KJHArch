@@ -3,8 +3,8 @@ import type { Folder, Library, Photo } from "./types";
 
 // 구글 드라이브 REST API 를 직접 호출한다. (사이트 주인의 계정 하나만 사용)
 
-const API = "https://www.googleapis.com/drive/v3";
-const UPLOAD_API = "https://www.googleapis.com/upload/drive/v3";
+export const API = "https://www.googleapis.com/drive/v3";
+export const UPLOAD_API = "https://www.googleapis.com/upload/drive/v3";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const MAX_TAGS = 30;
@@ -49,7 +49,7 @@ export async function driveFetch(url: string, init: RequestInit = {}) {
   return fetch(url, { ...init, headers, cache: "no-store" });
 }
 
-async function driveJson<T>(url: string, init: RequestInit = {}): Promise<T> {
+export async function driveJson<T>(url: string, init: RequestInit = {}): Promise<T> {
   const res = await driveFetch(url, init);
   if (!res.ok) {
     let msg = `${res.status}`;
@@ -63,7 +63,7 @@ async function driveJson<T>(url: string, init: RequestInit = {}): Promise<T> {
   return res.json();
 }
 
-function q(s: string) {
+export function q(s: string) {
   return s.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
@@ -307,6 +307,27 @@ export async function trashFile(id: string) {
     body: JSON.stringify({ trashed: true }),
   });
   invalidateLibrary();
+}
+
+/** 사진을 다른 폴더로 옮긴다 */
+export async function movePhotos(ids: string[], folderId: string) {
+  const lib = await getLibrary(true);
+  if (!lib.folders.some((f) => f.id === folderId)) throw new Error("옮길 폴더를 찾을 수 없습니다.");
+  let moved = 0;
+  for (const id of ids) {
+    const photo = lib.photos.find((p) => p.id === id);
+    if (!photo) throw new Error("KJWPhoto 폴더 밖의 파일은 다룰 수 없습니다.");
+    const from = photo.folderId ?? lib.rootId;
+    if (from === folderId) continue;
+    await driveJson(`${API}/files/${id}?fields=id&addParents=${folderId}&removeParents=${from}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    moved++;
+  }
+  invalidateLibrary();
+  return moved;
 }
 
 // ---------- 사진 정보 수정 ----------

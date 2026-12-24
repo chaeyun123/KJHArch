@@ -74,18 +74,27 @@ textarea { resize: vertical; width: 100%; }
 
 .muted { color: var(--muted); font-size: 14px; }
 .hint { color: var(--muted); font-size: 12px; margin-top: 16px; }
-.empty { text-align: center; color: var(--muted); padding: 80px 16px; }
+.empty { text-align: center; color: var(--muted); padding: 70px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.empty p { margin: 0; }
+.spin { animation: spin 1.1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .error { color: var(--danger); font-size: 14px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .row.end { justify-content: flex-end; margin-top: 16px; }
 
 /* ---------- 로그인 ---------- */
-.login { min-height: 100dvh; display: grid; place-items: center; padding: 16px; }
+.login { min-height: 100dvh; display: grid; place-items: center; padding: 16px; position: relative; overflow: hidden; }
+.login-card { position: relative; z-index: 1; }
+.login-decor { position: absolute; inset: 0; pointer-events: none; }
+.login-decor svg { position: absolute; opacity: 0.55; }
+@media (prefers-color-scheme: dark) { .login-decor svg { opacity: 0.35; } }
 .login-card {
   width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px;
   background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px 24px;
 }
-.login-card h1 { margin: 0; font-size: 24px; }
+.login-card h1 { margin: 0; font-size: 24px; text-align: center; }
+.login-card > p { text-align: center; }
+.login-logo { width: 96px; height: 96px; object-fit: contain; align-self: center; }
 .login-card p { margin: 0; }
 .login-card button { justify-content: center; padding: 11px; }
 
@@ -99,6 +108,8 @@ textarea { resize: vertical; width: 100%; }
   border-bottom: 1px solid var(--border);
 }
 .topbar h1 { margin: 0; font-size: 19px; cursor: pointer; letter-spacing: -0.02em; }
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand img { width: 36px; height: 36px; object-fit: contain; }
 .tabs { display: flex; gap: 2px; background: var(--surface-2); padding: 3px; border-radius: 999px; }
 .tabs button { background: transparent; border: none; color: var(--muted); padding: 6px 14px; }
 .tabs button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
@@ -114,7 +125,7 @@ main { padding: 16px 20px 60px; max-width: 1600px; margin: 0 auto; }
 .error-box p { margin: 6px 0 12px; font-size: 14px; }
 
 /* ---------- 사진 격자 ---------- */
-.group-label { font-size: 15px; margin: 20px 0 8px; }
+.group-label { font-size: 15px; margin: 20px 0 8px; display: flex; align-items: center; gap: 6px; }
 .group-label span { color: var(--muted); font-weight: normal; font-size: 13px; margin-left: 4px; }
 .photo-grid {
   display: grid;
@@ -286,4 +297,68 @@ main { padding: 16px 20px 60px; max-width: 1600px; margin: 0 auto; }
   .info { width: 100%; border-left: none; border-top: 1px solid #262626; }
   .modal-actions button, .modal-actions .button { padding: 6px 10px; font-size: 13px; }
   .nav { width: 36px; height: 52px; font-size: 24px; }
+}
+
+@media (max-width: 720px) {
+  .hide-mobile { display: none; }
+  .login-decor svg { opacity: 0.35; }
+}
+
+/* ---------- 선택 모드 ---------- */
+.photo-cell .check {
+  position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 999px;
+  border: 2px solid #fff; background: rgb(0 0 0 / 0.25); color: #fff; font-size: 13px;
+  display: grid; place-items: center; box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+}
+.photo-cell.picked .check { background: #2563eb; border-color: #2563eb; }
+.photo-cell.picked img { opacity: 0.7; transform: scale(0.92); transition: transform 0.12s; }
+.photo-cell.selecting:hover img { opacity: 0.85; }
+.active-toggle { background: var(--surface-2) !important; }
+.select-bar {
+  position: sticky; top: 64px; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; margin-bottom: 12px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+}
+.modal .move-select { background: transparent; color: #f5f5f4; border-color: #333; border-radius: 999px; padding: 7px 12px; }
+.modal .move-select option { color: #111; }
+
+/* ---------- 방문 기록 ---------- */
+.visits { max-width: 900px; margin: 0 auto; }
+.visits h3 { font-size: 15px; margin: 26px 0 10px; }
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.stat span { color: var(--muted); font-size: 13px; }
+.stat b { font-size: 26px; }
+.people { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--surface); color: var(--text); border-color: var(--border); padding: 6px 12px; }
+.chip span { color: var(--muted); font-size: 12px; }
+.chip.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.chip.on span { color: inherit; opacity: 0.7; }
+.visit-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.visit-table th { text-align: left; color: var(--muted); font-weight: normal; font-size: 13px; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+.visit-table td { padding: 9px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+@media (max-width: 720px) {
+  .visits { margin: 0 12px; }
+  .visit-table th:nth-child(4), .visit-table td:nth-child(4) { display: none; }
+  .visit-table { font-size: 13px; }
+  .select-bar { margin: 0 12px 12px; top: 104px; }
+}
+
+/* 캘린더 월 숫자 */
+.cal-jump { flex-wrap: wrap; }
+.month-nums { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.month-nums button {
+  position: relative; width: 34px; height: 34px; padding: 0; justify-content: center;
+  background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 999px; font-size: 14px;
+}
+.month-nums button.has { color: var(--text); font-weight: 600; }
+.month-nums button.has::after {
+  content: ""; position: absolute; bottom: 3px; left: 50%; width: 4px; height: 4px; margin-left: -2px;
+  border-radius: 999px; background: #d6283b;
+}
+.month-nums button.on { background: var(--accent); color: var(--accent-text); }
+.month-nums button.on::after { background: var(--accent-text); }
+.month-nums button:hover:not(.on) { border-color: var(--border); }
+@media (max-width: 720px) {
+  .month-nums button { width: 30px; height: 30px; font-size: 13px; }
 }

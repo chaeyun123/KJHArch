@@ -20,5 +20,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // 로그인 화면, 로그인 API, 정적 파일은 제외
-  matcher: ["/((?!login|privacy|api/login|_next/static|_next/image|favicon.ico|icon.svg).*)"],
+  matcher: ["/((?!login|privacy|api/login|_next/static|_next/image|favicon.ico|icon.png|logo.png).*)"],
 };

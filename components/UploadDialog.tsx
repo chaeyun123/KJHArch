@@ -84,7 +84,7 @@ export default function UploadDialog({
   initialFolderId: string | null;
   initialFiles: File[];
   onClose: () => void;
-  onUploaded: () => void;
+  onUploaded: (count: number) => void;
 }) {
   const [folderId, setFolderId] = useState(initialFolderId ?? folders[0]?.id ?? "");
   const [items, setItems] = useState<Item[]>([]);
@@ -120,6 +120,8 @@ export default function UploadDialog({
     setRunning(true);
     const queue = items.filter((it) => it.status === "waiting" || it.status === "error");
     let i = 0;
+    let ok = 0;
+    let bad = 0;
     // 동시에 3개씩 올린다
     const worker = async () => {
       while (i < queue.length) {
@@ -128,14 +130,18 @@ export default function UploadDialog({
         try {
           await uploadOne(it, folderId, (p) => update(it.key, { progress: p }));
           update(it.key, { status: "done", progress: 1 });
+          ok++;
         } catch (e) {
           update(it.key, { status: "error", error: (e as Error).message });
+          bad++;
         }
       }
     };
     await Promise.all([worker(), worker(), worker()]);
     setRunning(false);
-    onUploaded();
+    onUploaded(ok);
+    // 전부 성공하면 창을 알아서 닫는다 (실패가 있으면 다시 올릴 수 있게 열어 둔다)
+    if (bad === 0) onClose();
   };
 
   const total = items.length;
