@@ -288,7 +288,8 @@ main { padding: 16px 20px 60px; max-width: 1600px; margin: 0 auto; }
   .photo-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 2px; }
   .folders { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .cal-grid { gap: 2px; }
-  .cal-cell { border-radius: 4px; }
+  /* 폰에서는 칸이 좁아서 세로로 길게 */
+  .cal-cell { border-radius: 4px; aspect-ratio: 2 / 3; }
   .cal-num { font-size: 11px; top: 3px; left: 4px; }
   .cal-count { display: none; }
   .cal-header h2 { font-size: 20px; }
