@@ -15,7 +15,8 @@ export async function POST(request: Request) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_MAX_AGE,
+    // 관리자만 기간을 정해 두고, 방문자는 기간 없는 쿠키 → 브라우저를 닫으면 사라진다
+    ...(role === "admin" ? { maxAge: SESSION_MAX_AGE } : {}),
   });
   // 예전에 이름을 받던 쿠키가 남아 있으면 지운다
   res.cookies.delete(NAME_COOKIE);

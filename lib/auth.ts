@@ -6,7 +6,10 @@ export const SESSION_COOKIE = "kjw_session";
 /** 로그인할 때 적은 이름 (방문 기록용) */
 export const NAME_COOKIE = "hwilog_name";
 const SESSION_DAYS = 30;
+/** 관리자: 30일 동안 로그인 유지 */
 export const SESSION_MAX_AGE = SESSION_DAYS * 24 * 60 * 60;
+/** 방문자: 브라우저를 닫으면 로그아웃 (쿠키 기간 없음). 브라우저가 쿠키를 되살려도 하루가 지나면 만료 */
+const VIEWER_MAX_AGE = 24 * 60 * 60;
 
 const enc = new TextEncoder();
 
@@ -37,7 +40,7 @@ function safeEqual(a: string, b: string) {
 }
 
 export async function createSession(role: Role) {
-  const exp = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE;
+  const exp = Math.floor(Date.now() / 1000) + (role === "admin" ? SESSION_MAX_AGE : VIEWER_MAX_AGE);
   const payload = `${role}.${exp}`;
   return `${payload}.${await hmac(signingKeyFor(role), payload)}`;
 }
