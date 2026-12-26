@@ -371,3 +371,38 @@ main { padding: 16px 20px 60px; max-width: 1600px; margin: 0 auto; }
 .date-edit button.ghost { padding: 6px 12px; }
 .name-input { display: flex; align-items: center; gap: 6px; }
 .name-input input { flex: 1; min-width: 0; background: #1f1f1f; border-color: #333; color: #f5f5f4; }
+
+/* 캘린더 연·월 고르기 (제목을 눌러 열고 닫기) */
+.cal-title {
+  background: transparent; border: none; color: var(--text); padding: 6px 12px; border-radius: 12px;
+  font-size: 26px; font-weight: 700; letter-spacing: -0.02em; justify-content: center; gap: 8px;
+}
+.cal-title:hover, .cal-title.open { background: var(--surface-2); }
+.cal-title .cal-count-inline { font-size: 14px; font-weight: normal; color: var(--muted); }
+.cal-title .caret { font-size: 14px; color: var(--muted); transition: transform 0.15s; }
+.cal-title.open .caret { transform: rotate(180deg); }
+.month-picker {
+  margin: 8px auto 14px; max-width: 360px; padding: 12px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+}
+.picker-year { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.picker-year b { font-size: 17px; }
+.picker-year button { width: 36px; height: 36px; justify-content: center; padding: 0; font-size: 18px; }
+.picker-months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.picker-months button {
+  position: relative; justify-content: center; padding: 10px 0; border-radius: 10px;
+  background: transparent; color: var(--muted); border: 1px solid transparent; font-size: 14px;
+}
+.picker-months button.has { color: var(--text); font-weight: 600; }
+.picker-months button.has::after {
+  content: ""; position: absolute; bottom: 4px; left: 50%; width: 4px; height: 4px; margin-left: -2px;
+  border-radius: 999px; background: #d6283b;
+}
+.picker-months button.on { background: var(--accent); color: var(--accent-text); }
+.picker-months button.on::after { background: var(--accent-text); }
+.picker-months button:hover:not(.on) { border-color: var(--border); }
+@media (max-width: 720px) {
+  .cal-title { font-size: 20px; gap: 6px; }
+  .cal-title .cal-count-inline { font-size: 12px; }
+  .month-picker { max-width: none; }
+}
